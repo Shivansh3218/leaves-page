@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leave Management — NavGurukul</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar-w:   64px;
+      --bg:          #F0F2F5;
+      --surface:     #FFFFFF;
+      --border:      #E8EAF0;
+      --border-dark: #D4D8E2;
+      --primary:     #1E3A5F;
+      --blue:        #2563EB;
+      --blue-light:  #EFF6FF;
+      --blue-mid:    #DBEAFE;
+      --text:        #1A2333;
+      --text-2:      #4B5768;
+      --muted:       #8C95A6;
+      --green:       #059669;
+      --green-bg:    #ECFDF5;
+      --amber:       #D97706;
+      --amber-bg:    #FFFBEB;
+      --red:         #DC2626;
+      --red-bg:      #FEF2F2;
+      --r:           10px;
+      --r-sm:        7px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow:      0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-md:   0 8px 28px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.06);
+      --font:        'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* ── SIDEBAR ──────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 0 20px;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      gap: 6px;
+    }
+    .sidebar-logo {
+      width: 38px; height: 38px;
+      background: var(--blue);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; color: #fff;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+    .sidebar-icon {
+      width: 40px; height: 40px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: rgba(255,255,255,0.4);
+      transition: background 0.15s, color 0.15s;
+    }
+    .sidebar-icon:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); }
+    .sidebar-icon.active { background: var(--blue); color: #fff; }
+    .sidebar-icon svg { width: 18px; height: 18px; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3B82F6, #60A5FA);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 12px; color: #fff;
+      cursor: pointer;
+    }
+
+    /* ── MAIN ─────────────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── TOPBAR ───────────────────────────────────────────── */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      height: 58px;
+      position: sticky;
+      top: 0; z-index: 90;
+    }
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 28px;
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 100%;
+    }
+    .tab-btn {
+      height: 100%;
+      padding: 0 16px;
+      border: none; background: transparent;
+      font-family: var(--font);
+      font-size: 13.5px; font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 16px; right: 16px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 2px 2px 0 0;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .tab-btn.active { color: var(--blue); font-weight: 600; }
+    .tab-btn.active::after { opacity: 1; }
+    .tab-btn:hover:not(.active) { color: var(--text-2); }
+    .topbar-right {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .topbar-date { font-size: 12px; color: var(--muted); }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 10px 5px 5px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .user-chip-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3B82F6, #60A5FA);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff;
+    }
+    .user-chip-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+
+    /* ── CONTENT ──────────────────────────────────────────── */
+    .content { padding: 24px 28px 48px; flex: 1; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── SUMMARY CARDS ────────────────────────────────────── */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.15s, transform 0.15s;
+      cursor: default;
+    }
+    .summary-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+    .sc-num {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      min-width: 40px;
+    }
+    .sc-num.blue   { color: var(--blue); }
+    .sc-num.amber  { color: var(--amber); }
+    .sc-num.red    { color: var(--red); }
+    .sc-num.green  { color: var(--green); }
+    .sc-label { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; line-height: 1.4; }
+    .sc-divider { width: 1px; height: 36px; background: var(--border); }
+
+    /* ── SECTION HEADER ───────────────────────────────────── */
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text); }
+
+    /* ── BTN ──────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--r-sm);
+      font-family: var(--font);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
+    }
+    .btn-primary {
+      background: var(--blue); color: #fff;
+    }
+    .btn-primary:hover { background: #1D4ED8; box-shadow: 0 4px 14px rgba(37,99,235,0.35); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-ghost {
+      background: var(--surface); color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--bg); }
+    .btn svg { width: 14px; height: 14px; }
+
+    /* ── FILTER BAR ───────────────────────────────────────── */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-input-wrap {
+      position: relative;
+      flex: 1; min-width: 180px;
+    }
+    .filter-input-wrap svg {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; color: var(--muted);
+    }
+    .filter-input, .filter-select {
+      width: 100%;
+      padding: 7px 10px 7px 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: var(--font);
+      font-size: 13px; color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+    }
+    .filter-select { padding-left: 10px; }
+    .filter-input:focus, .filter-select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      background: var(--surface);
+    }
+    .filter-date-wrap {
+      display: flex; align-items: center; gap: 6px;
+      flex-shrink: 0;
+    }
+    .filter-date-wrap label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .filter-date-wrap input[type="date"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: var(--font);
+      font-size: 13px; color: var(--text);
+      background: var(--bg);
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .filter-date-wrap input[type="date"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      background: var(--surface);
+    }
+    .filter-status-wrap {
+      position: relative; flex-shrink: 0;
+    }
+    .filter-status-wrap select {
+      padding: 7px 28px 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: var(--font);
+      font-size: 13px; color: var(--text);
+      background: var(--bg);
+      outline: none; appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238C95A6' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 9px center;
+      transition: border-color 0.15s;
+    }
+    .filter-status-wrap select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .btn-clear {
+      padding: 7px 12px; font-size: 13px; font-weight: 500;
+      color: var(--muted); background: transparent; border: none;
+      cursor: pointer; border-radius: var(--r-sm);
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn-clear:hover { color: var(--text); background: var(--bg); }
+
+    /* ── LEAVE TABLE ──────────────────────────────────────── */
+    .table-card {
+      background: var(--surface);
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table thead tr { background: #FAFBFD; }
+    .data-table th {
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #F3F5F8;
+      font-size: 13.5px;
+      vertical-align: middle;
+      color: var(--text-2);
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr { transition: background 0.1s; }
+    .data-table tbody tr:hover { background: #FAFBFD; }
+
+    .td-sno { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+    .td-type { font-weight: 600; color: var(--text); }
+    .td-datetime { line-height: 1.3; }
+    .td-date { font-weight: 500; color: var(--text); font-size: 13px; }
+    .td-time { font-size: 11.5px; color: var(--muted); }
+    .td-days {
+      display: inline-block;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 5px;
+    }
+    .td-reason { max-width: 220px; }
+
+    /* status badges */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .badge-pending  { background: var(--amber-bg); color: var(--amber); }
+    .badge-pending::before { background: var(--amber); }
+    .badge-approved { background: var(--green-bg); color: var(--green); }
+    .badge-approved::before { background: var(--green); }
+    .badge-declined { background: var(--red-bg); color: var(--red); }
+    .badge-declined::before { background: var(--red); }
+
+    /* action menu */
+    .action-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      transition: background 0.12s, color 0.12s;
+      font-weight: 700; font-size: 14px; letter-spacing: 1px;
+    }
+    .action-btn:hover { background: var(--bg); color: var(--text); }
+
+    /* empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+    .empty-state-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.5; }
+    .empty-state p { font-size: 14px; }
+
+    /* pagination */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px; color: var(--muted);
+    }
+    .pag-btns { display: flex; gap: 4px; }
+    .pag-btn {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent; cursor: pointer;
+      font-size: 12px; color: var(--text-2); font-family: var(--font);
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .pag-btn:hover { background: var(--bg); }
+    .pag-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* ── ALLOCATED LEAVES TAB ─────────────────────────────── */
+    .alloc-table-card {
+      background: var(--surface);
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .alloc-table { width: 100%; border-collapse: collapse; }
+    .alloc-table thead tr { background: #FAFBFD; }
+    .alloc-table th {
+      padding: 11px 18px;
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .alloc-table th:not(:first-child) { text-align: center; }
+    .alloc-table td {
+      padding: 13px 18px;
+      font-size: 13.5px;
+      border-bottom: 1px solid #F3F5F8;
+      vertical-align: middle;
+    }
+    .alloc-table td:not(:first-child) { text-align: center; }
+    .alloc-table tbody tr:last-child td { border-bottom: none; }
+    .alloc-table tbody tr:hover { background: #FAFBFD; }
+
+    .lt-name { font-weight: 600; color: var(--text); font-size: 13.5px; }
+    .lt-tag {
+      display: inline-block; margin-left: 6px;
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px;
+      border-radius: 4px; background: var(--blue-mid); color: var(--blue);
+      letter-spacing: 0.04em; vertical-align: middle;
+    }
+    .bal {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px;
+      font-weight: 700; font-size: 13px;
+    }
+    .bal-good     { background: var(--green-bg); color: var(--green); }
+    .bal-low      { background: var(--amber-bg); color: var(--amber); }
+    .bal-critical { background: var(--red-bg);   color: var(--red);   }
+    .bal-zero     { background: var(--bg);        color: var(--muted); }
+
+    .num-cell { font-weight: 600; font-size: 13.5px; }
+    .num-pending  { color: var(--amber); }
+    .num-approved { color: var(--green); }
+    .num-zero { color: #C8CDD8; font-size: 13px; }
+
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar-bg { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; min-width: 40px; }
+    .bar-fill { height: 100%; border-radius: 2px; transition: width 1s cubic-bezier(.22,1,.36,1); }
+    .bf-g { background: var(--green); }
+    .bf-a { background: var(--amber); }
+    .bf-r { background: var(--red); }
+    .bf-z { background: #D4D8E2; }
+
+    /* ── MODAL ────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 300;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(3px);
+      animation: overlayIn 0.2s ease;
+    }
+    .modal-overlay.open { display: flex; }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%; max-width: 540px;
+      box-shadow: var(--shadow-md);
+      animation: modalIn 0.22s cubic-bezier(.34,1.56,.64,1);
+      max-height: 92vh; overflow-y: auto;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; background: var(--surface);
+      border-radius: 14px 14px 0 0;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .modal-subtitle { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+    .modal-close {
+      width: 30px; height: 30px;
+      border-radius: 7px; border: 1px solid var(--border);
+      background: transparent; cursor: pointer; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); line-height: 1;
+      transition: background 0.12s, color 0.12s;
+    }
+    .modal-close:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-bg); }
+    .modal-body { padding: 22px 24px 24px; }
+
+    /* ── FORM ─────────────────────────────────────────────── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      display: block;
+      font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: var(--font); font-size: 13.5px;
+      color: var(--text); background: var(--surface);
+      outline: none; appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control::placeholder { color: #B8BEC8; }
+    .form-control:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    select.form-control {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238C95A6' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      padding-right: 32px;
+    }
+    textarea.form-control { resize: vertical; min-height: 88px; line-height: 1.6; }
+    .char-hint { text-align: right; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .form-divider {
+      display: flex; align-items: center; gap: 10px;
+      margin: 18px 0 16px;
+    }
+    .form-divider-line { flex: 1; height: 1px; background: var(--border); }
+    .form-divider span {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--muted); white-space: nowrap;
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .btn-submit-main {
+      padding: 10px 22px;
+      background: var(--blue); color: #fff;
+      border: none; border-radius: var(--r-sm);
+      font-family: var(--font); font-size: 13.5px; font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s, box-shadow 0.15s;
+    }
+    .btn-submit-main:hover {
+      background: #1D4ED8;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    }
+    .btn-submit-main:active { transform: translateY(0); }
+    .btn-submit-main.loading { opacity: 0.65; pointer-events: none; }
+
+    /* toast */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: 9px;
+      box-shadow: var(--shadow-md);
+      font-size: 13.5px; font-weight: 500; color: var(--text);
+      animation: toastIn 0.3s cubic-bezier(.34,1.56,.64,1);
+      min-width: 280px;
+    }
+    .toast.removing { animation: toastOut 0.25s ease forwards; }
+    @keyframes toastIn { from { opacity:0; transform:translateY(12px) scale(0.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes toastOut { to { opacity:0; transform:translateY(8px) scale(0.96); } }
+    .toast-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── RESPONSIVE ───────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-date-wrap { flex-wrap: wrap; }
+    }
+    @media (max-width: 640px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { display: none; }
+      .content { padding: 16px 14px 40px; }
+      .topbar { padding: 0 14px; }
+      .form-row { grid-template-columns: 1fr; }
+      .data-table th:nth-child(6),
+      .data-table td:nth-child(6) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">NG</div>
+
+  <div class="sidebar-icon" title="Dashboard">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/>
+      <rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/>
+    </svg>
+  </div>
+  <div class="sidebar-icon active" title="Leaves">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="3" y="2" width="14" height="16" rx="2"/>
+      <line x1="7" y1="7" x2="13" y2="7"/><line x1="7" y1="10" x2="13" y2="10"/><line x1="7" y1="13" x2="10" y2="13"/>
+    </svg>
+  </div>
+  <div class="sidebar-icon" title="Activity">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <polyline points="2,13 6,8 9,11 13,5 18,10"/>
+    </svg>
+  </div>
+  <div class="sidebar-icon" title="Team">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="7" cy="7" r="3"/><path d="M1 17c0-3.3 2.7-6 6-6"/>
+      <circle cx="14" cy="7" r="3"/><path d="M10 17c0-3.3 2.7-6 6-6"/>
+    </svg>
+  </div>
+  <div class="sidebar-icon" title="Settings">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="10" cy="10" r="2.5"/>
+      <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/>
+    </svg>
+  </div>
+
+  <div class="sidebar-spacer"></div>
+  <div class="sidebar-avatar" title="Shiva Kumar">SK</div>
+</aside>
+
+<!-- ══════════════ MAIN ════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="topbar-title">My Activity</span>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="leaves">Leaves</button>
+      <button class="tab-btn" data-tab="balance">Leave Balance</button>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbarDate"></span>
+      <div class="user-chip">
+        <div class="user-chip-avatar">SK</div>
+        <span class="user-chip-name">Shiva Kumar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ TAB: LEAVES ══ -->
+    <div class="tab-panel active" id="tab-leaves">
+
+      <!-- Summary Cards -->
+      <div class="summary-row">
+        <div class="summary-card">
+          <span class="sc-num blue" id="sc-available">—</span>
+          <div class="sc-divider"></div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--text)">Available</div>
+            <div class="sc-label">leaves remaining</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="sc-num blue" id="sc-allocated">—</span>
+          <div class="sc-divider"></div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--text)">Allocated</div>
+            <div class="sc-label">total leave days</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="sc-num amber" id="sc-pending">—</span>
+          <div class="sc-divider"></div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--text)">Pending</div>
+            <div class="sc-label">awaiting approval</div>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span class="sc-num green" id="sc-approved">—</span>
+          <div class="sc-divider"></div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--text)">Approved</div>
+            <div class="sc-label">this fiscal year</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Header -->
+      <div class="section-head">
+        <span class="section-title">Leave Requests</span>
+        <button class="btn btn-primary" id="openModalBtn">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/>
+          </svg>
+          New Request
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-input-wrap">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/>
+          </svg>
+          <input type="text" class="filter-input" id="filterSearch" placeholder="Search by leave type or reason…" />
+        </div>
+        <div class="filter-date-wrap">
+          <label>From</label>
+          <input type="date" id="filterFrom" />
+        </div>
+        <div class="filter-date-wrap">
+          <label>To</label>
+          <input type="date" id="filterTo" />
+        </div>
+        <div class="filter-status-wrap">
+          <select id="filterStatus">
+            <option value="">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Declined">Declined</option>
+          </select>
+        </div>
+        <button class="btn-clear" id="clearFilters">Clear</button>
+        <button class="btn btn-ghost" id="applyFilters">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="1" y1="4" x2="13" y2="4"/><line x1="3" y1="7" x2="11" y2="7"/><line x1="5" y1="10" x2="9" y2="10"/>
+          </svg>
+          Filter
+        </button>
+      </div>
+
+      <!-- Leaves History Table -->
+      <div class="table-card">
+        <table class="data-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th>Type</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Days</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="empty-state-icon">📋</div>
+          <p>No leave requests match your filters.</p>
+        </div>
+        <div class="pagination" id="pagination">
+          <span id="paginationInfo"></span>
+          <div class="pag-btns" id="paginationBtns"></div>
+        </div>
+      </div>
+
+    </div><!-- /tab-leaves -->
+
+    <!-- ══ TAB: LEAVE BALANCE ══ -->
+    <div class="tab-panel" id="tab-balance">
+      <div class="section-head" style="margin-bottom:16px;">
+        <span class="section-title">Allocated Leave Balance</span>
+        <span style="font-size:12px;color:var(--muted);">FY 2025–26</span>
+      </div>
+      <div class="alloc-table-card">
+        <table class="alloc-table">
+          <thead>
+            <tr>
+              <th>Leave Type</th>
+              <th>Allocated</th>
+              <th>Balance</th>
+              <th>Pending</th>
+              <th>Approved</th>
+            </tr>
+          </thead>
+          <tbody id="allocBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /tab-balance -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════════ MODAL ═══════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">New Leave Request</div>
+        <div class="modal-subtitle">Fill in the details below to submit your application</div>
+      </div>
+      <button class="modal-close" id="closeModal">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <form id="leaveForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="leaveType">Leave Type</label>
+          <select class="form-control" id="leaveType" required>
+            <option value="">— Select leave type —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="leaveReason">Reason for Leave</label>
+          <textarea class="form-control" id="leaveReason" rows="3"
+            placeholder="Provide a clear reason for your request…"
+            maxlength="300" required></textarea>
+          <div class="char-hint"><span id="charUsed">0</span> / 300</div>
+        </div>
+
+        <div class="form-divider">
+          <div class="form-divider-line"></div>
+          <span>Date &amp; Duration</span>
+          <div class="form-divider-line"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="startDate">From Date</label>
+            <input type="date" class="form-control" id="startDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="endDate">To Date</label>
+            <input type="date" class="form-control" id="endDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="durationType">Duration Type</label>
+          <select class="form-control" id="durationType" required>
+            <option value="">— Select duration —</option>
+            <option value="full">Full Day</option>
+            <option value="half">Half Day</option>
+          </select>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="cancelModal">Cancel</button>
+      <button class="btn-submit-main" id="submitBtn">Submit Application</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TOAST CONTAINER ════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  /* ─── LEAVE TYPES & BALANCE DATA ───────────────────────── */
+  const leaveTypes = [
+    { name: 'Classroom Visit',       tag: null,      allocated: 6,   balance: 4,  pending: 1, approved: 1 },
+    { name: 'Warden Leave',          tag: null,      allocated: 4,   balance: 4,  pending: 0, approved: 0 },
+    { name: 'Wellness Leave',        tag: null,      allocated: 4,   balance: 2,  pending: 1, approved: 1 },
+    { name: 'Exam Leave',            tag: null,      allocated: 4,   balance: 4,  pending: 0, approved: 0 },
+    { name: 'Bereavement Leave',     tag: null,      allocated: 5,   balance: 5,  pending: 0, approved: 0 },
+    { name: 'Wedding Leave',         tag: null,      allocated: 3,   balance: 1,  pending: 0, approved: 2 },
+    { name: 'Vacation/Course Leave', tag: null,      allocated: 15,  balance: 15, pending: 0, approved: 0 },
+    { name: 'Parental Leave',        tag: 'Special', allocated: 0,   balance: 0,  pending: 0, approved: 0 },
+    { name: 'LWP',                   tag: null,      allocated: 0,   balance: 0,  pending: 0, approved: 0 },
+    { name: 'ER Leave',              tag: null,      allocated: 2,   balance: 2,  pending: 0, approved: 0 },
+    { name: 'Maternity Leave',       tag: 'Special', allocated: 0,   balance: 0,  pending: 0, approved: 0 },
+    { name: 'Casual Leave',          tag: null,      allocated: 12,  balance: 3,  pending: 2, approved: 7 },
+    { name: 'Leave Without Pay',     tag: 'LWP',     allocated: 0,   balance: 0,  pending: 0, approved: 0 },
+  ];
+
+  /* ─── LEAVE HISTORY (sample) ────────────────────────────── */
+  let leaveHistory = [
+    { id: 1, type: 'Casual Leave',        from: '2026-02-19', to: '2026-02-20', days: 2, reason: "Friend's wedding celebration",      status: 'Pending'  },
+    { id: 2, type: 'Wellness Leave',      from: '2026-01-15', to: '2026-01-15', days: 1, reason: 'Medical appointment',               status: 'Approved' },
+    { id: 3, type: 'Classroom Visit',     from: '2026-01-08', to: '2026-01-08', days: 1, reason: 'School visit – batch 3',            status: 'Approved' },
+    { id: 4, type: 'Casual Leave',        from: '2025-12-24', to: '2025-12-26', days: 3, reason: 'Christmas holiday with family',     status: 'Declined' },
+    { id: 5, type: 'Wedding Leave',       from: '2025-11-10', to: '2025-11-12', days: 3, reason: 'Sibling wedding ceremony',          status: 'Approved' },
+    { id: 6, type: 'Casual Leave',        from: '2025-10-02', to: '2025-10-04', days: 3, reason: 'Dussehra festival travel',          status: 'Approved' },
+    { id: 7, type: 'Exam Leave',          from: '2025-09-15', to: '2025-09-16', days: 2, reason: 'University examination',           status: 'Approved' },
+    { id: 8, type: 'Casual Leave',        from: '2025-08-20', to: '2025-08-20', days: 1, reason: 'Personal errand',                  status: 'Pending'  },
+    { id: 9, type: 'Wellness Leave',      from: '2025-07-05', to: '2025-07-05', days: 1, reason: 'Dentist appointment',              status: 'Approved' },
+    { id: 10,type: 'Classroom Visit',     from: '2025-06-18', to: '2025-06-18', days: 1, reason: 'Guest lecture coordination',       status: 'Declined' },
+  ];
+
+  /* ─── HELPERS ────────────────────────────────────────────── */
+  const fmt = iso => {
+    const [y, m, d] = iso.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+  };
+  const fmtDate = d => d.toISOString().slice(0, 10);
+
+  function showToast(msg, color) {
+    const tc = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `<div class="toast-dot" style="background:${color}"></div><span>${msg}</span>`;
+    tc.appendChild(t);
+    setTimeout(() => {
+      t.classList.add('removing');
+      setTimeout(() => t.remove(), 280);
+    }, 3500);
+  }
+
+  /* ─── POPULATE SUMMARY CARDS ─────────────────────────────── */
+  const totalBalance  = leaveTypes.reduce((s, l) => s + l.balance, 0);
+  const totalAlloc    = leaveTypes.reduce((s, l) => s + l.allocated, 0);
+  const totalPending  = leaveTypes.reduce((s, l) => s + l.pending, 0);
+  const totalApproved = leaveTypes.reduce((s, l) => s + l.approved, 0);
+  document.getElementById('sc-available').textContent = totalBalance;
+  document.getElementById('sc-allocated').textContent = totalAlloc;
+  document.getElementById('sc-pending').textContent   = totalPending;
+  document.getElementById('sc-approved').textContent  = totalApproved;
+
+  /* ─── POPULATE LEAVE TYPE SELECT ────────────────────────── */
+  const ltSelect = document.getElementById('leaveType');
+  leaveTypes.forEach(lt => {
+    const o = document.createElement('option');
+    o.value = lt.name;
+    const balLabel = lt.allocated === 0 ? 'N/A' : `${lt.balance} remaining`;
+    o.textContent = `${lt.name}  —  ${balLabel}`;
+    if (lt.balance === 0 && lt.allocated > 0) o.style.color = '#DC2626';
+    ltSelect.appendChild(o);
+  });
+
+  /* ─── HISTORY TABLE ─────────────────────────────────────── */
+  const PAGE_SIZE = 6;
+  let currentPage = 1;
+  let filtered = [...leaveHistory];
+
+  function renderHistory() {
+    const tbody = document.getElementById('historyBody');
+    const empty = document.getElementById('emptyState');
+    const pInfo = document.getElementById('paginationInfo');
+    const pBtns = document.getElementById('paginationBtns');
+    tbody.innerHTML = '';
+
+    if (!filtered.length) {
+      empty.style.display = 'block';
+      pInfo.textContent = '';
+      pBtns.innerHTML = '';
+      return;
+    }
+    empty.style.display = 'none';
+
+    const total = filtered.length;
+    const pages = Math.ceil(total / PAGE_SIZE);
+    currentPage = Math.min(currentPage, pages);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const slice = filtered.slice(start, start + PAGE_SIZE);
+
+    slice.forEach((row, i) => {
+      const s = row.status.toLowerCase();
+      const badgeClass = s === 'pending' ? 'badge-pending' : s === 'approved' ? 'badge-approved' : 'badge-declined';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="td-sno">${start + i + 1}</td>
+        <td class="td-type">${row.type}</td>
+        <td class="td-datetime"><div class="td-date">${fmt(row.from)}</div></td>
+        <td class="td-datetime"><div class="td-date">${fmt(row.to)}</div></td>
+        <td><span class="td-days">${row.days}d</span></td>
+        <td class="td-reason" title="${row.reason}">${row.reason.length > 38 ? row.reason.slice(0,38)+'…' : row.reason}</td>
+        <td><span class="status-badge ${badgeClass}">${row.status}</span></td>
+        <td><button class="action-btn" title="Actions">···</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    pInfo.textContent = `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, total)} of ${total} requests`;
+
+    pBtns.innerHTML = '';
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'pag-btn'; prevBtn.textContent = '‹';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => { if (currentPage > 1) { currentPage--; renderHistory(); } };
+    pBtns.appendChild(prevBtn);
+
+    for (let p = 1; p <= pages; p++) {
+      const pb = document.createElement('button');
+      pb.className = 'pag-btn' + (p === currentPage ? ' active' : '');
+      pb.textContent = p;
+      pb.onclick = () => { currentPage = p; renderHistory(); };
+      pBtns.appendChild(pb);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'pag-btn'; nextBtn.textContent = '›';
+    nextBtn.disabled = currentPage === pages;
+    nextBtn.onclick = () => { if (currentPage < pages) { currentPage++; renderHistory(); } };
+    pBtns.appendChild(nextBtn);
+  }
+
+  /* ─── FILTERS ────────────────────────────────────────────── */
+  function applyFilters() {
+    const q      = document.getElementById('filterSearch').value.toLowerCase();
+    const fFrom  = document.getElementById('filterFrom').value;
+    const fTo    = document.getElementById('filterTo').value;
+    const fStat  = document.getElementById('filterStatus').value;
+
+    filtered = leaveHistory.filter(r => {
+      const matchQ    = !q      || r.type.toLowerCase().includes(q) || r.reason.toLowerCase().includes(q);
+      const matchFrom = !fFrom  || r.from >= fFrom;
+      const matchTo   = !fTo   || r.to   <= fTo;
+      const matchStat = !fStat  || r.status === fStat;
+      return matchQ && matchFrom && matchTo && matchStat;
+    });
+    currentPage = 1;
+    renderHistory();
+  }
+
+  document.getElementById('applyFilters').addEventListener('click', applyFilters);
+  document.getElementById('filterSearch').addEventListener('input', applyFilters);
+  document.getElementById('filterStatus').addEventListener('change', applyFilters);
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    document.getElementById('filterSearch').value = '';
+    document.getElementById('filterFrom').value   = '';
+    document.getElementById('filterTo').value     = '';
+    document.getElementById('filterStatus').value = '';
+    filtered = [...leaveHistory];
+    currentPage = 1;
+    renderHistory();
+  });
+
+  renderHistory();
+
+  /* ─── ALLOCATED LEAVES TABLE ─────────────────────────────── */
+  const allocBody = document.getElementById('allocBody');
+  leaveTypes.forEach((lt, i) => {
+    function balClass(b, a) {
+      if (!a) return 'bal-zero';
+      const r = b / a;
+      return r > 0.5 ? 'bal-good' : r > 0.2 ? 'bal-low' : r > 0 ? 'bal-critical' : 'bal-zero';
+    }
+    function barClass(b, a) {
+      if (!a) return 'bf-z';
+      const r = b / a;
+      return r > 0.5 ? 'bf-g' : r > 0.2 ? 'bf-a' : r > 0 ? 'bf-r' : 'bf-z';
+    }
+    const pct = lt.allocated ? Math.round((lt.balance / lt.allocated) * 100) : 0;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <span class="lt-name">${lt.name}</span>
+        ${lt.tag ? `<span class="lt-tag">${lt.tag}</span>` : ''}
+      </td>
+      <td class="num-cell">${lt.allocated || '<span class="num-zero">—</span>'}</td>
+      <td>
+        <div class="bar-wrap">
+          <span class="bal ${balClass(lt.balance, lt.allocated)}">${lt.balance}</span>
+          <div class="bar-bg"><div class="bar-fill ${barClass(lt.balance, lt.allocated)}" style="width:0%" data-pct="${pct}"></div></div>
+        </div>
+      </td>
+      <td class="num-cell ${lt.pending ? 'num-pending' : ''}">${lt.pending || '<span class="num-zero">—</span>'}</td>
+      <td class="num-cell ${lt.approved ? 'num-approved' : ''}">${lt.approved || '<span class="num-zero">—</span>'}</td>
+    `;
+    allocBody.appendChild(tr);
+  });
+
+  // Animate progress bars when balance tab opens
+  function animateBars() {
+    document.querySelectorAll('.bar-fill[data-pct]').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }
+
+  /* ─── TABS ───────────────────────────────────────────────── */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'balance') setTimeout(animateBars, 100);
+    });
+  });
+
+  /* ─── MODAL ──────────────────────────────────────────────── */
+  const overlay = document.getElementById('modalOverlay');
+  function openModal() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('leaveType').focus();
+  }
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('openModalBtn').addEventListener('click', openModal);
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+  document.getElementById('cancelModal').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ─── DATE DEFAULTS ──────────────────────────────────────── */
+  const today = new Date();
+  const todayStr = fmtDate(today);
+  document.getElementById('startDate').value = todayStr;
+  document.getElementById('endDate').value   = todayStr;
+  document.getElementById('startDate').min   = todayStr;
+  document.getElementById('endDate').min     = todayStr;
+  document.getElementById('startDate').addEventListener('change', function () {
+    const ed = document.getElementById('endDate');
+    ed.min = this.value;
+    if (ed.value < this.value) ed.value = this.value;
+  });
+
+  /* ─── CHAR COUNTER ───────────────────────────────────────── */
+  document.getElementById('leaveReason').addEventListener('input', function () {
+    document.getElementById('charUsed').textContent = this.value.length;
+  });
+
+  /* ─── FORM SUBMIT ─────────────────────────────────────────── */
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const lt   = document.getElementById('leaveType').value;
+    const rsn  = document.getElementById('leaveReason').value.trim();
+    const sd   = document.getElementById('startDate').value;
+    const ed   = document.getElementById('endDate').value;
+    const dur  = document.getElementById('durationType').value;
+    const btn  = document.getElementById('submitBtn');
+
+    if (!lt || !rsn || !sd || !ed || !dur) {
+      showToast('Please fill in all required fields.', 'var(--red)');
+      return;
+    }
+    if (ed < sd) {
+      showToast('End date cannot be before start date.', 'var(--red)');
+      return;
+    }
+
+    btn.textContent = 'Submitting…';
+    btn.classList.add('loading');
+
+    setTimeout(() => {
+      btn.textContent = 'Submit Application';
+      btn.classList.remove('loading');
+
+      // Add to history
+      const diffMs   = new Date(ed) - new Date(sd);
+      const days     = Math.max(1, Math.round(diffMs / 86400000) + 1);
+      const newEntry = { id: leaveHistory.length + 1, type: lt, from: sd, to: ed, days, reason: rsn, status: 'Pending' };
+      leaveHistory.unshift(newEntry);
+      filtered = [...leaveHistory];
+      currentPage = 1;
+      renderHistory();
+
+      // Update pending count
+      const curPending = parseInt(document.getElementById('sc-pending').textContent) || 0;
+      document.getElementById('sc-pending').textContent = curPending + 1;
+
+      closeModal();
+      document.getElementById('leaveForm').reset();
+      document.getElementById('charUsed').textContent = '0';
+      document.getElementById('startDate').value = todayStr;
+      document.getElementById('endDate').value   = todayStr;
+
+      showToast('Leave application submitted successfully!', 'var(--green)');
+    }, 800);
+  });
+
+  /* ─── TOPBAR DATE ─────────────────────────────────────────── */
+  document.getElementById('topbarDate').textContent = today.toLocaleDateString('en-IN', {
+    day: 'numeric', month: 'short', year: 'numeric'
+  });
+</script>
+</body>
+</html>
